@@ -1,0 +1,43 @@
+{
+    "name": "nfse-php/nfse-php-74",
+    "description": "Fork do nfse-nacional/nfse-php convertido para compatibilidade com PHP 7.4 (Laravel 7). Baseado no pacote original (https://github.com/nfse-nacional/nfse-php).",
+    "keywords": [
+        "Nfse",
+        "nfse",
+        "php7.4"
+    ],
+    "homepage": "https://github.com/nfse-nacional/nfse-php",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "a21ns1g4ts",
+            "email": "a21ns1g4ts@gmail.com",
+            "role": "Developer (autor original)"
+        }
+    ],
+    "require": {
+        "php": "^7.4",
+        "guzzlehttp/guzzle": "^7.4.5"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "Nfse\\": "src"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Nfse\\Tests\\": "tests"
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/phpunit"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
