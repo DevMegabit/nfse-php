@@ -1,12 +1,12 @@
 {
-    "name": "nfse-php/nfse-php-74",
+    "name": "devmegabit/nfse-php",
     "description": "Fork do nfse-nacional/nfse-php convertido para compatibilidade com PHP 7.4 (Laravel 7). Baseado no pacote original (https://github.com/nfse-nacional/nfse-php).",
     "keywords": [
         "Nfse",
         "nfse",
         "php7.4"
     ],
-    "homepage": "https://github.com/nfse-nacional/nfse-php",
+    "homepage": "https://github.com/DevMegabit/nfse-php",
     "license": "MIT",
     "authors": [
         {
