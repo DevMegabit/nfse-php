@@ -111,42 +111,42 @@ class SefinClient implements SefinNacionalInterface
     {
         $response = $this->post('nfse', ['dpsXmlGZipB64' => $dpsXmlGZipB64]);
 
-        return new EmissaoNfseResponse(
-            tipoAmbiente: $response['tipoAmbiente'] ?? null,
-            versaoAplicativo: $response['versaoAplicativo'] ?? null,
-            dataHoraProcessamento: $response['dataHoraProcessamento'] ?? null,
-            idDps: $response['idDps'] ?? null,
-            chaveAcesso: $response['chaveAcesso'] ?? null,
-            nfseXmlGZipB64: $response['nfseXmlGZipB64'] ?? null,
-            alertas: $this->mapMensagens($response['alertas'] ?? []),
-            erros: $this->mapMensagens($response['erros'] ?? [])
-        );
+        return new EmissaoNfseResponse([
+            'tipoAmbiente' => $response['tipoAmbiente'] ?? null,
+            'versaoAplicativo' => $response['versaoAplicativo'] ?? null,
+            'dataHoraProcessamento' => $response['dataHoraProcessamento'] ?? null,
+            'idDps' => $response['idDps'] ?? null,
+            'chaveAcesso' => $response['chaveAcesso'] ?? null,
+            'nfseXmlGZipB64' => $response['nfseXmlGZipB64'] ?? null,
+            'alertas' => $this->mapMensagens($response['alertas'] ?? []),
+            'erros' => $this->mapMensagens($response['erros'] ?? []),
+        ]);
     }
 
     public function consultarNfse(string $chaveAcesso): ConsultaNfseResponse
     {
         $response = $this->get("nfse/{$chaveAcesso}");
 
-        return new ConsultaNfseResponse(
-            tipoAmbiente: $response['tipoAmbiente'] ?? null,
-            versaoAplicativo: $response['versaoAplicativo'] ?? null,
-            dataHoraProcessamento: $response['dataHoraProcessamento'] ?? null,
-            chaveAcesso: $response['chaveAcesso'] ?? null,
-            nfseXmlGZipB64: $response['nfseXmlGZipB64'] ?? null
-        );
+        return new ConsultaNfseResponse([
+            'tipoAmbiente' => $response['tipoAmbiente'] ?? null,
+            'versaoAplicativo' => $response['versaoAplicativo'] ?? null,
+            'dataHoraProcessamento' => $response['dataHoraProcessamento'] ?? null,
+            'chaveAcesso' => $response['chaveAcesso'] ?? null,
+            'nfseXmlGZipB64' => $response['nfseXmlGZipB64'] ?? null,
+        ]);
     }
 
     public function consultarDps(string $idDps): ConsultaDpsResponse
     {
         $response = $this->get("dps/{$idDps}");
 
-        return new ConsultaDpsResponse(
-            tipoAmbiente: $response['tipoAmbiente'] ?? null,
-            versaoAplicativo: $response['versaoAplicativo'] ?? null,
-            dataHoraProcessamento: $response['dataHoraProcessamento'] ?? null,
-            idDps: $response['idDps'] ?? null,
-            chaveAcesso: $response['chaveAcesso'] ?? null
-        );
+        return new ConsultaDpsResponse([
+            'tipoAmbiente' => $response['tipoAmbiente'] ?? null,
+            'versaoAplicativo' => $response['versaoAplicativo'] ?? null,
+            'dataHoraProcessamento' => $response['dataHoraProcessamento'] ?? null,
+            'idDps' => $response['idDps'] ?? null,
+            'chaveAcesso' => $response['chaveAcesso'] ?? null,
+        ]);
     }
 
     public function registrarEvento(string $chaveAcesso, string $eventoXmlGZipB64): RegistroEventoResponse
@@ -155,24 +155,24 @@ class SefinClient implements SefinNacionalInterface
             'pedidoRegistroEventoXmlGZipB64' => $eventoXmlGZipB64,
         ]);
 
-        return new RegistroEventoResponse(
-            tipoAmbiente: $response['tipoAmbiente'] ?? null,
-            versaoAplicativo: $response['versaoAplicativo'] ?? null,
-            dataHoraProcessamento: $response['dataHoraProcessamento'] ?? null,
-            eventoXmlGZipB64: $response['eventoXmlGZipB64'] ?? null
-        );
+        return new RegistroEventoResponse([
+            'tipoAmbiente' => $response['tipoAmbiente'] ?? null,
+            'versaoAplicativo' => $response['versaoAplicativo'] ?? null,
+            'dataHoraProcessamento' => $response['dataHoraProcessamento'] ?? null,
+            'eventoXmlGZipB64' => $response['eventoXmlGZipB64'] ?? null,
+        ]);
     }
 
     public function consultarEvento(string $chaveAcesso, int $tipoEvento, int $numSeqEvento): RegistroEventoResponse
     {
         $response = $this->get("nfse/{$chaveAcesso}/eventos/{$tipoEvento}/{$numSeqEvento}");
 
-        return new RegistroEventoResponse(
-            tipoAmbiente: $response['tipoAmbiente'] ?? null,
-            versaoAplicativo: $response['versaoAplicativo'] ?? null,
-            dataHoraProcessamento: $response['dataHoraProcessamento'] ?? null,
-            eventoXmlGZipB64: $response['eventoXmlGZipB64'] ?? null
-        );
+        return new RegistroEventoResponse([
+            'tipoAmbiente' => $response['tipoAmbiente'] ?? null,
+            'versaoAplicativo' => $response['versaoAplicativo'] ?? null,
+            'dataHoraProcessamento' => $response['dataHoraProcessamento'] ?? null,
+            'eventoXmlGZipB64' => $response['eventoXmlGZipB64'] ?? null,
+        ]);
     }
 
     public function verificarDps(string $idDps): bool
@@ -201,13 +201,13 @@ class SefinClient implements SefinNacionalInterface
 
     private function mapMensagens(array $mensagens): array
     {
-        return array_map(fn ($m) => new MensagemProcessamentoDto(
-            mensagem: $m['mensagem'] ?? $m['Mensagem'] ?? null,
-            parametros: $m['parametros'] ?? $m['Parametros'] ?? null,
-            codigo: $m['codigo'] ?? $m['Codigo'] ?? null,
-            descricao: $m['descricao'] ?? $m['Descricao'] ?? null,
-            complemento: $m['complemento'] ?? $m['Complemento'] ?? null
-        ), $mensagens);
+        return array_map(fn ($m) => new MensagemProcessamentoDto([
+            'mensagem' => $m['mensagem'] ?? $m['Mensagem'] ?? null,
+            'parametros' => $m['parametros'] ?? $m['Parametros'] ?? null,
+            'codigo' => $m['codigo'] ?? $m['Codigo'] ?? null,
+            'descricao' => $m['descricao'] ?? $m['Descricao'] ?? null,
+            'complemento' => $m['complemento'] ?? $m['Complemento'] ?? null,
+        ]), $mensagens);
     }
 
     /**
