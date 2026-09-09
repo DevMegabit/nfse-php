@@ -9,10 +9,12 @@ use Nfse\Http\Client\AdnClient;
 use Nfse\Http\Client\SefinClient;
 use Nfse\Http\Contracts\SefinNacionalInterface;
 use Nfse\Http\Exceptions\NfseApiException;
+use Nfse\Http\Exceptions\XsdValidationException;
 use Nfse\Http\NfseContext;
 use Nfse\Signer\Certificate;
 use Nfse\Signer\SignerInterface;
 use Nfse\Signer\XmlSigner;
+use Nfse\Validator\XsdValidator;
 use Nfse\Xml\DpsXmlBuilder;
 use Nfse\Xml\EventosXmlBuilder;
 use Nfse\Xml\NfseXmlParser;
@@ -40,6 +42,10 @@ class ContribuinteService
     {
         $builder = new DpsXmlBuilder;
         $xml = $builder->build($dps);
+        $validation = (new XsdValidator)->validateDps($xml, $dps->versao);
+        if (! $validation->isValid) {
+            throw XsdValidationException::fromErrors($validation->getErrors());
+        }
 
         $cert = $this->makeCertificate();
         $signer = $this->createSigner($cert);

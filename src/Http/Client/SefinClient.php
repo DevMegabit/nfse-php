@@ -73,7 +73,6 @@ class SefinClient implements SefinNacionalInterface
                 'Accept' => 'application/json',
             ],
         ]);
-
     }
 
     private function post(string $endpoint, array $data): array
@@ -201,7 +200,7 @@ class SefinClient implements SefinNacionalInterface
 
     private function mapMensagens(array $mensagens): array
     {
-        return array_map(fn ($m) => new MensagemProcessamentoDto([
+        return array_map(fn($m) => new MensagemProcessamentoDto([
             'mensagem' => $m['mensagem'] ?? $m['Mensagem'] ?? null,
             'parametros' => $m['parametros'] ?? $m['Parametros'] ?? null,
             'codigo' => $m['codigo'] ?? $m['Codigo'] ?? null,
@@ -231,7 +230,7 @@ class SefinClient implements SefinNacionalInterface
         }
 
         throw NfseApiException::requestError(
-            $e->getMessage().($errorBody ? "\nResposta: ".$errorBody : ''),
+            $e->getMessage() . ($errorBody ? "\nResposta: " . $errorBody : ''),
             $e->getCode(),
             $errorBody ?: null,
             $parsedErrors
