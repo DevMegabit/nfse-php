@@ -4,22 +4,41 @@ namespace Nfse\Dto\Nfse;
 
 use Nfse\Dto\Dto;
 
+/**
+ * [TCRTCInfoIBSCBS] Grupo de informações declaradas pelo emitente
+ * referentes ao IBS e à CBS (elemento IBSCBS filho de infDPS).
+ */
 class IbscbsData extends Dto
 {
     /**
-     * Mapeamento propriedade => chave original no XML/JSON.
-     * (substitui os antigos atributos #[MapFrom] do PHP 8)
-     *
-     * @var array<string, string>
+     * [TSRTCFinNFSe] Finalidade da emissão da NFS-e. Valor fixo 0 (NFS-e regular).
      */
-    protected static array $mapFrom = [
-        'indicadorZfmAlc' => 'indZFMALC',
-    ];
+    public ?int $finNFSe = null;
 
     /**
-     * Indicador da operação de fornecimento favorecido com alíquota zero de CBS.
-     * 0 - Não
+     * [TSRTCIndFinal] Indica operação de uso ou consumo pessoal (art. 57).
      * 1 - Sim
+     * 2 - Não
      */
-    public ?int $indicadorZfmAlc = null;
+    public ?int $indFinal = null;
+
+    /**
+     * [TSRTCCodIndOp] Código indicador da operação de fornecimento, conforme
+     * tabela de código indicador de operação. Deve possuir relação com o
+     * código do serviço (cTribNac) e com a NBS informada (cNBS).
+     */
+    public ?string $cIndOp = null;
+
+    /**
+     * [TSRTCIndDest] Destinatário dos serviços.
+     * 0 - o destinatário é o próprio tomador/adquirente identificado na NFS-e
+     * 1 - o destinatário não é o próprio adquirente
+     */
+    public ?int $indDest = null;
+
+    /**
+     * [TCRTCInfoValoresIBSCBS] Informações relativas aos valores do serviço
+     * prestado para IBS e CBS.
+     */
+    public ?IbscbsValoresData $valores = null;
 }

@@ -6,6 +6,7 @@ use DOMDocument;
 use DOMElement;
 use Nfse\Dto\Nfse\DpsData;
 use Nfse\Dto\Nfse\EnderecoData;
+use Nfse\Dto\Nfse\IbscbsData;
 use Nfse\Dto\Nfse\InfDpsData;
 use Nfse\Dto\Nfse\PrestadorData;
 use Nfse\Dto\Nfse\ServicoData;
@@ -95,10 +96,56 @@ class DpsXmlBuilder
         }
 
         if ($data->ibscbs) {
-            $ibscbs = $this->dom->createElement('IBSCBS');
-            $this->appendElement($ibscbs, 'indZFMALC', $data->ibscbs->indicadorZfmAlc);
-            $parent->appendChild($ibscbs);
+            $this->buildIbscbs($parent, $data->ibscbs);
         }
+    }
+
+    /**
+     * [TCRTCInfoIBSCBS] Grupo IBS/CBS declarado pelo emitente.
+     *
+     * A ordem dos elementos segue a sequence do XSD (finNFSe, indFinal, cIndOp,
+     * indDest, valores). Os elementos opcionais tpOper, gRefNFSe, tpEnteGov,
+     * dest e imovel ainda nao sao suportados.
+     */
+    private function buildIbscbs(DOMElement $parent, IbscbsData $data): void
+    {
+        $ibscbs = $this->dom->createElement('IBSCBS');
+        $this->appendElement($ibscbs, 'finNFSe', $data->finNFSe);
+        $this->appendElement($ibscbs, 'indFinal', $data->indFinal);
+        $this->appendElement($ibscbs, 'cIndOp', $data->cIndOp);
+        $this->appendElement($ibscbs, 'indDest', $data->indDest);
+
+        $gIbscbs = $data->valores->trib->gIBSCBS ?? null;
+        if ($gIbscbs) {
+            $valores = $this->dom->createElement('valores');
+            $trib = $this->dom->createElement('trib');
+            $gIbscbsEl = $this->dom->createElement('gIBSCBS');
+
+            $this->appendElement($gIbscbsEl, 'CST', $gIbscbs->CST);
+            $this->appendElement($gIbscbsEl, 'cClassTrib', $gIbscbs->cClassTrib);
+            $this->appendElement($gIbscbsEl, 'cCredPres', $gIbscbs->cCredPres);
+
+            if ($gIbscbs->gTribRegular) {
+                $gTribRegular = $this->dom->createElement('gTribRegular');
+                $this->appendElement($gTribRegular, 'CSTReg', $gIbscbs->gTribRegular->CSTReg);
+                $this->appendElement($gTribRegular, 'cClassTribReg', $gIbscbs->gTribRegular->cClassTribReg);
+                $gIbscbsEl->appendChild($gTribRegular);
+            }
+
+            if ($gIbscbs->gDif) {
+                $gDif = $this->dom->createElement('gDif');
+                $this->appendElement($gDif, 'pDifUF', $gIbscbs->gDif->pDifUF !== null ? number_format($gIbscbs->gDif->pDifUF, 2, '.', '') : null);
+                $this->appendElement($gDif, 'pDifMun', $gIbscbs->gDif->pDifMun !== null ? number_format($gIbscbs->gDif->pDifMun, 2, '.', '') : null);
+                $this->appendElement($gDif, 'pDifCBS', $gIbscbs->gDif->pDifCBS !== null ? number_format($gIbscbs->gDif->pDifCBS, 2, '.', '') : null);
+                $gIbscbsEl->appendChild($gDif);
+            }
+
+            $trib->appendChild($gIbscbsEl);
+            $valores->appendChild($trib);
+            $ibscbs->appendChild($valores);
+        }
+
+        $parent->appendChild($ibscbs);
     }
 
     private function buildPrestador(DOMElement $parent, PrestadorData $data): void
