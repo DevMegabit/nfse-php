@@ -23,6 +23,7 @@ class InfDpsData extends Dto
         'tipoEmitente' => 'tpEmit',
         'codigoLocalEmissao' => 'cLocEmi',
         'motivoEmissaoTomadorIntermediario' => 'cMotivoEmisTI',
+        'finalidadeNfse' => 'finNFSe',
         'chaveNfseRejeitada' => 'chNFSeRej',
         'substituicao' => 'subst',
         'prestador' => 'prest',
@@ -91,6 +92,14 @@ class InfDpsData extends Dto
      * Obrigatório se tpEmit = 2 ou 3.
      */
     public ?string $motivoEmissaoTomadorIntermediario = null;
+
+    /**
+     * [TSRTCFinNFSe] Finalidade da emissão da NFS-e. Valor fixo 0 (NFS-e regular).
+     * Leiaute da NT 009 (produção restrita desde 20/10/2026): obrigatório em infDPS,
+     * entre cMotivoEmisTI e chNFSeRej, e não vai mais no grupo IBSCBS.
+     * No leiaute anterior fica nulo e o finNFSe vai em IbscbsData.
+     */
+    public ?string $finalidadeNfse = null;
 
     /**
      * Chave de acesso da NFS-e rejeitada.

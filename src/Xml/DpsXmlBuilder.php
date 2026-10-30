@@ -18,8 +18,19 @@ class DpsXmlBuilder
 {
     private DOMDocument $dom;
 
+    /**
+     * Leiaute da NT 009 (produção restrita desde 20/10/2026, schemas/1.01-prodrest).
+     * Ligado quando infDPS traz finNFSe, que só existe nesse leiaute. Muda:
+     *  - finNFSe sai de IBSCBS e vai para infDPS;
+     *  - cServ: cNBS e cIntContrib antes de xDescServ;
+     *  - IBSCBS/valores/trib: CST e cClassTrib direto em trib, e gIBSCBS só com
+     *    cCredPres, gTribRegular e gDif.
+     */
+    private bool $leiauteNt009 = false;
+
     public function build(DpsData $dps): string
     {
+        $this->leiauteNt009 = ($dps->infDps->finalidadeNfse ?? null) !== null;
         $this->dom = new DOMDocument('1.0', 'UTF-8');
         $this->dom->formatOutput = false;
         $this->dom->encoding = 'UTF-8';
@@ -48,9 +59,10 @@ class DpsXmlBuilder
         $this->appendElement($parent, 'nDPS', $data->numeroDps);
         $this->appendElement($parent, 'dCompet', $data->dataCompetencia);
         $this->appendElement($parent, 'tpEmit', $data->tipoEmitente);
-        $this->appendElement($parent, 'cLocEmi', $data->codigoLocalEmissao);
         $this->appendElement($parent, 'cMotivoEmisTI', $data->motivoEmissaoTomadorIntermediario);
+        $this->appendElement($parent, 'finNFSe', $data->finalidadeNfse);
         $this->appendElement($parent, 'chNFSeRej', $data->chaveNfseRejeitada);
+        $this->appendElement($parent, 'cLocEmi', $data->codigoLocalEmissao);
 
         if ($data->substituicao) {
             $subst = $this->dom->createElement('subst');
@@ -121,8 +133,10 @@ class DpsXmlBuilder
             $trib = $this->dom->createElement('trib');
             $gIbscbsEl = $this->dom->createElement('gIBSCBS');
 
-            $this->appendElement($gIbscbsEl, 'CST', $gIbscbs->CST);
-            $this->appendElement($gIbscbsEl, 'cClassTrib', $gIbscbs->cClassTrib);
+            // NT 009: CST e cClassTrib ficam direto em trib
+            $pai = $this->leiauteNt009 ? $trib : $gIbscbsEl;
+            $this->appendElement($pai, 'CST', $gIbscbs->CST);
+            $this->appendElement($pai, 'cClassTrib', $gIbscbs->cClassTrib);
             $this->appendElement($gIbscbsEl, 'cCredPres', $gIbscbs->cCredPres);
 
             if ($gIbscbs->gTribRegular) {
@@ -140,7 +154,9 @@ class DpsXmlBuilder
                 $gIbscbsEl->appendChild($gDif);
             }
 
-            $trib->appendChild($gIbscbsEl);
+            if ($gIbscbsEl->hasChildNodes()) {
+                $trib->appendChild($gIbscbsEl);
+            }
             $valores->appendChild($trib);
             $ibscbs->appendChild($valores);
         }
@@ -243,9 +259,14 @@ class DpsXmlBuilder
             $cServ = $this->dom->createElement('cServ');
             $this->appendElement($cServ, 'cTribNac', $data->codigoServico->codigoTributacaoNacional);
             $this->appendElement($cServ, 'cTribMun', $data->codigoServico->codigoTributacaoMunicipal);
-            $this->appendElement($cServ, 'xDescServ', $data->codigoServico->descricaoServico);
+            if (! $this->leiauteNt009) {
+                $this->appendElement($cServ, 'xDescServ', $data->codigoServico->descricaoServico);
+            }
             $this->appendElement($cServ, 'cNBS', $data->codigoServico->codigoNbs);
             $this->appendElement($cServ, 'cIntContrib', $data->codigoServico->codigoInternoContribuinte);
+            if ($this->leiauteNt009) {
+                $this->appendElement($cServ, 'xDescServ', $data->codigoServico->descricaoServico);
+            }
             $serv->appendChild($cServ);
         }
 

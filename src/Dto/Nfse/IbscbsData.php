@@ -12,6 +12,7 @@ class IbscbsData extends Dto
 {
     /**
      * [TSRTCFinNFSe] Finalidade da emissão da NFS-e. Valor fixo 0 (NFS-e regular).
+     * Só no leiaute anterior à NT 009; no novo vai em InfDpsData::$finalidadeNfse.
      */
     public ?int $finNFSe = null;
 

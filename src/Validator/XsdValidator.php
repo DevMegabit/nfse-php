@@ -39,10 +39,10 @@ class XsdValidator
     /**
      * Valida o XML de um DPS contra o XSD oficial da versão informada.
      */
-    public function validateDps(string $xml, ?string $versao = null): ValidationResult
+    public function validateDps(string $xml, ?string $versao = null, ?string $ambiente = null): ValidationResult
     {
         $versao = $versao ?: '1.01';
-        $xsdPath = $this->schemasPath() . '/' . $versao . '/DPS_v' . $versao . '.xsd';
+        $xsdPath = $this->schemasPath() . '/' . $this->pastaSchemas($versao, $ambiente) . '/DPS_v' . $versao . '.xsd';
 
         if (! file_exists($xsdPath)) {
             return ValidationResult::failure([
@@ -51,6 +51,20 @@ class XsdValidator
         }
 
         return $this->validate($xml, $xsdPath);
+    }
+
+    /**
+     * A produção restrita (ambiente 2) pode estar num leiaute mais novo que a produção
+     * (ex.: NT 009, publicada em 20/10/2026). Quando existir schemas/{versao}-prodrest,
+     * a homologação valida contra ele.
+     */
+    private function pastaSchemas(string $versao, ?string $ambiente): string
+    {
+        if ((string) $ambiente === '2' && is_dir($this->schemasPath() . '/' . $versao . '-prodrest')) {
+            return $versao . '-prodrest';
+        }
+
+        return $versao;
     }
 
     private function schemasPath(): string

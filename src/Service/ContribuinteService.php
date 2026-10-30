@@ -42,7 +42,7 @@ class ContribuinteService
     {
         $builder = new DpsXmlBuilder;
         $xml = $builder->build($dps);
-        $validation = (new XsdValidator)->validateDps($xml, $dps->versao);
+        $validation = (new XsdValidator)->validateDps($xml, $dps->versao, $dps->infDps->tipoAmbiente ?? null);
         if (! $validation->isValid) {
             throw XsdValidationException::fromErrors($validation->getErrors());
         }
