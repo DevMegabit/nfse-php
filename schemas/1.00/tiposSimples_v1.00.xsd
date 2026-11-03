@@ -20,7 +20,8 @@
 		</xs:annotation>
 		<xs:restriction base="xs:string">
 			<xs:whiteSpace value="preserve"/>
-			<xs:pattern value="[!-ÿ]{1}[ -ÿ]{0,}[!-ÿ]{1}|[!-ÿ]{1}"/>
+			<!-- Original: [!-ÿ]{1}[ -ÿ]{0,}[!-ÿ]{1}|[!-ÿ]{1} (libxml 2.9.1 rejeita textos de 2 caracteres). Forma equivalente: -->
+			<xs:pattern value="[!-ÿ]([ -ÿ]*[!-ÿ])?"/>
 		</xs:restriction>
 	</xs:simpleType>
 	<xs:simpleType name="TSStringComQuebraDeLinha">
@@ -29,7 +30,8 @@
 		</xs:annotation>
 		<xs:restriction base="xs:string">
 			<xs:whiteSpace value="preserve"/>
-			<xs:pattern value="[\s\S!-ÿ]{1}[\s\S -ÿ]{0,}[\s\S!-ÿ]{1}|[\s\S!-ÿ]{1}"/>
+			<!-- Original: [\s\S!-ÿ]{1}[\s\S -ÿ]{0,}[\s\S!-ÿ]{1}|[\s\S!-ÿ]{1} (libxml 2.9.1 rejeita textos de 2 caracteres). Forma equivalente: -->
+			<xs:pattern value="[\s\S]([\s\S]*[\s\S])?"/>
 		</xs:restriction>
 	</xs:simpleType>
 	<xs:simpleType name="TSIdCNC">
