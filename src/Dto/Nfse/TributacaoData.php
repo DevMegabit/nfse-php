@@ -15,6 +15,7 @@ class TributacaoData extends Dto
      */
     protected static array $mapFrom = [
         'tributacaoIssqn' => 'tribMun.tribISSQN',
+        'codigoPaisResultado' => 'tribMun.cPaisResult',
         'tipoImunidade' => 'tribMun.tpImunidade',
         'tipoRetencaoIssqn' => 'tribMun.tpRetISSQN',
         'aliquota' => 'tribMun.pAliq',
@@ -48,6 +49,12 @@ class TributacaoData extends Dto
      * 4 - Não Incidência
      */
     public ?string $tributacaoIssqn = null;
+
+    /**
+     * Código do país (ISO 2 letras) onde se verificou o resultado da prestação.
+     * Para exportação de serviço (tribISSQN = 3).
+     */
+    public ?string $codigoPaisResultado = null;
 
     /**
      * Tipo de imunidade.

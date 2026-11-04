@@ -275,7 +275,7 @@ class DpsXmlBuilder
             $this->appendElement($comExt, 'mdPrestacao', $data->comercioExterior->modoPrestacao);
             $this->appendElement($comExt, 'vincPrest', $data->comercioExterior->vinculoPrestacao);
             $this->appendElement($comExt, 'tpMoeda', $data->comercioExterior->tipoMoeda);
-            $this->appendElement($comExt, 'vServMoeda', $data->comercioExterior->valorServicoMoeda);
+            $this->appendElement($comExt, 'vServMoeda', $data->comercioExterior->valorServicoMoeda !== null ? number_format($data->comercioExterior->valorServicoMoeda, 2, '.', '') : null);
             $this->appendElement($comExt, 'mecAFComexP', $data->comercioExterior->mecanismoApoioComexPrestador);
             $this->appendElement($comExt, 'mecAFComexT', $data->comercioExterior->mecanismoApoioComexTomador);
             $this->appendElement($comExt, 'movTempBens', $data->comercioExterior->movimentacaoTemporariaBens);
@@ -374,6 +374,7 @@ class DpsXmlBuilder
 
             $tribMun = $this->dom->createElement('tribMun');
             $this->appendElement($tribMun, 'tribISSQN', $data->tributacao->tributacaoIssqn);
+            $this->appendElement($tribMun, 'cPaisResult', $data->tributacao->codigoPaisResultado);
             $this->appendElement($tribMun, 'tpImunidade', $data->tributacao->tipoImunidade);
 
             if ($data->tributacao->tipoSuspensao) {
