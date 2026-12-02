@@ -241,6 +241,32 @@ class DpsXmlBuilder
         $parent->appendChild($end);
     }
 
+    /**
+     * Endereço da obra/evento (TCEnderObraEvento / TCEnderecoSimples): CEP direto
+     * em <end>, sem endNac nem cMun (o município é o do local da prestação).
+     */
+    private function buildEnderecoSimples(DOMElement $parent, EnderecoData $data): void
+    {
+        $end = $this->dom->createElement('end');
+
+        if ($data->enderecoExterior) {
+            $endExt = $this->dom->createElement('endExt');
+            $this->appendElement($endExt, 'cEndPost', $data->enderecoExterior->codigoEnderecamentoPostal);
+            $this->appendElement($endExt, 'xCidade', $data->enderecoExterior->cidade);
+            $this->appendElement($endExt, 'xEstProvReg', $data->enderecoExterior->estadoProvinciaRegiao);
+            $end->appendChild($endExt);
+        } else {
+            $this->appendElement($end, 'CEP', $data->cep);
+        }
+
+        $this->appendElement($end, 'xLgr', $data->logradouro);
+        $this->appendElement($end, 'nro', $data->numero);
+        $this->appendElement($end, 'xCpl', $data->complemento);
+        $this->appendElement($end, 'xBairro', $data->bairro);
+
+        $parent->appendChild($end);
+    }
+
     private function buildServico(DOMElement $parent, ServicoData $data): void
     {
         $serv = $this->dom->createElement('serv');
@@ -290,7 +316,7 @@ class DpsXmlBuilder
             $this->appendElement($obra, 'inscImobFisc', $data->obra->inscricaoImobiliariaFiscal);
             $this->appendElement($obra, 'cObra', $data->obra->codigoObra);
             if ($data->obra->endereco) {
-                $this->buildEndereco($obra, $data->obra->endereco);
+                $this->buildEnderecoSimples($obra, $data->obra->endereco);
             }
             $serv->appendChild($obra);
         }
@@ -302,7 +328,7 @@ class DpsXmlBuilder
             $this->appendElement($atvEvento, 'dtFim', $data->atividadeEvento->dataFim);
             $this->appendElement($atvEvento, 'idAtvEvt', $data->atividadeEvento->idAtividadeEvento);
             if ($data->atividadeEvento->endereco) {
-                $this->buildEndereco($atvEvento, $data->atividadeEvento->endereco);
+                $this->buildEnderecoSimples($atvEvento, $data->atividadeEvento->endereco);
             }
             $serv->appendChild($atvEvento);
         }
