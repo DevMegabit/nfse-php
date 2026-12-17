@@ -150,6 +150,34 @@ $dps = new DpsData([
 $nfse->contribuinte()->emitir($dps);
 ```
 
+## 🔀 Leiaute 1.01 × 1.02 (NT 009)
+
+O leiaute sai do atributo `versao` da DPS:
+
+| `versao` | XSD | Sefin produção | Sefin produção restrita |
+|---|---|---|---|
+| `1.01` | `schemas/1.01` (prod.) / `schemas/1.01-prodrest` (homolog.) | `https://sefin.nfse.gov.br/SefinNacional` | `https://sefin.producaorestrita.nfse.gov.br/SefinNacional` |
+| `1.02` | `schemas/1.02` | `https://sefin.nfse.gov.br/v2` | `https://sefin.producaorestrita.nfse.gov.br/SefinNacional` |
+
+A produção restrita já opera só no 1.02 (o 1.01 é recusado com E1235). Em produção
+os dois convivem até a data de desligamento do 1.01, ainda não definida.
+
+Informe a mesma versão no contexto, para o endereço da Sefin:
+
+```php
+$context = new NfseContext(TipoAmbiente::Producao, 'cert.pfx', 'senha', null, null, null, '1.02');
+```
+
+No 1.02:
+
+- `indDest` (obrigatório) e `dest` ficam em `infDPS`, após `toma`. Sem `indDest` em `infDPS`, vale o do `IBSCBS`, ou `0`.
+- O `comExt` perde `vServMoeda`, `nDI` e `nRE` e ganha `nFatura`, `vFatura`, `nDUIMP`, `nDUE` e `nContCambio`.
+- O `mdPrestacao` aceita `5`.
+- O `atvEvento` aceita `cMun`.
+- O evento (`pedRegEvento`) também vai com `versao="1.02"`.
+
+Os XSD do 1.02 têm o mesmo ajuste de pattern do `TSString` para a libxml 2.9.1 (CentOS 7).
+
 ## 🌍 Municípios Atendidos
 
 A biblioteca é compatível com todos os municípios que aderiram ao padrão nacional da NFS-e. Você pode consultar a lista atualizada de municípios conveniados através dos links oficiais:

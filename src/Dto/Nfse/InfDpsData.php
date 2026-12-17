@@ -28,6 +28,8 @@ class InfDpsData extends Dto
         'substituicao' => 'subst',
         'prestador' => 'prest',
         'tomador' => 'toma',
+        'indicadorDestinatario' => 'indDest',
+        'destinatario' => 'dest',
         'intermediario' => 'interm',
         'servico' => 'serv',
         'ibscbs' => 'IBSCBS',
@@ -121,6 +123,19 @@ class InfDpsData extends Dto
      * Dados do tomador do serviço.
      */
     public ?TomadorData $tomador = null;
+
+    /**
+     * [TSRTCIndDest] Leiaute 1.02 (obrigatório): destinatário dos serviços.
+     * 0 - o próprio tomador/adquirente
+     * 1 - outra pessoa (informar destinatario)
+     * Nulo no 1.02: usa IbscbsData::$indDest, ou 0.
+     */
+    public ?int $indicadorDestinatario = null;
+
+    /**
+     * [TCRTCInfoDest] Leiaute 1.02: destinatário, quando indicadorDestinatario = 1.
+     */
+    public ?DestinatarioData $destinatario = null;
 
     /**
      * Dados do intermediário do serviço.

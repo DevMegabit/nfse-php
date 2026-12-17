@@ -31,14 +31,21 @@ class ComercioExteriorData extends Dto
         'numeroDeclaracaoImportacao' => 'nDI',
         'numeroRegistroExportacao' => 'nRE',
         'mdic' => 'mdic',
+        // leiaute 1.02
+        'numeroFatura' => 'nFatura',
+        'valorFatura' => 'vFatura',
+        'numeroDuimp' => 'nDUIMP',
+        'numeroDue' => 'nDUE',
+        'numeroContratoCambio' => 'nContCambio',
     ];
 
     /**
      * Modo de prestação do serviço.
      * 1 - Transfronteiriço
      * 2 - Consumo no Brasil
-     * 3 - Presença Comercial no Exterior
-     * 4 - Movimento Temporário de Pessoas Físicas
+     * 3 - Movimento Temporário de Pessoas Físicas
+     * 4 - Consumo no Exterior
+     * 5 - Consumo concomitante no território nacional e exterior (só leiaute 1.02)
      */
     public ?string $modoPrestacao = null;
 
@@ -99,7 +106,8 @@ class ComercioExteriorData extends Dto
     public ?string $tipoMoeda = null;
 
     /**
-     * Valor do serviço na moeda estrangeira.
+     * Valor do serviço na moeda estrangeira. Só até o leiaute 1.01 (vServMoeda,
+     * removido no 1.02: lá o valor na moeda vai em valorFatura).
      */
     public ?float $valorServicoMoeda = null;
 
@@ -120,11 +128,13 @@ class ComercioExteriorData extends Dto
 
     /**
      * Número da Declaração de Importação (DI/DSI/DA/DRI-E) averbada.
+     * Só até o leiaute 1.01 (no 1.02: numeroDuimp).
      */
     public ?string $numeroDeclaracaoImportacao = null;
 
     /**
      * Número do Registro de Exportação (RE) averbado.
+     * Só até o leiaute 1.01 (no 1.02: numeroDue).
      */
     public ?string $numeroRegistroExportacao = null;
 
@@ -134,4 +144,31 @@ class ComercioExteriorData extends Dto
      * 2 - Não
      */
     public ?string $mdic = null;
+
+    /**
+     * Leiaute 1.02: número da fatura de serviços ou do documento que comprove a
+     * transação (Decreto 12.955/2026, art. 74, §1º). Até 20 dígitos.
+     */
+    public ?string $numeroFatura = null;
+
+    /**
+     * Leiaute 1.02: valor total da fatura, na moeda de tipoMoeda.
+     */
+    public ?float $valorFatura = null;
+
+    /**
+     * Leiaute 1.02: número da DUIMP (Declaração Única de Importação), 15 caracteres.
+     */
+    public ?string $numeroDuimp = null;
+
+    /**
+     * Leiaute 1.02: número da DU-E (Declaração Única de Exportação), 14 caracteres.
+     */
+    public ?string $numeroDue = null;
+
+    /**
+     * Leiaute 1.02: número do contrato de câmbio ou do documento que comprove o
+     * pagamento. Até 20 dígitos.
+     */
+    public ?string $numeroContratoCambio = null;
 }

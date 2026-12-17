@@ -9,18 +9,29 @@ namespace Nfse\Enums;
  */
 final class ModoPrestacao
 {
+    // Valores e descrições conforme o XSD (1.01 e 1.02)
     public const Desconhecido = '0';
     public const Transfronteirico = '1';
+    public const ConsumoNoBrasil = '2';
+    public const MovimentoTemporarioPF = '3';
+    public const ConsumoExterior = '4';
+    /** Só no leiaute 1.02. */
+    public const ConsumoConcomitante = '5';
+
+    /** @deprecated nome não corresponde ao XSD: '2' é Consumo no Brasil. */
     public const ConsumoNoExterior = '2';
+    /** @deprecated nome não corresponde ao XSD: '3' é Movimento Temporário de PF. */
     public const PresencaComercialNoExterior = '3';
+    /** @deprecated nome não corresponde ao XSD: '4' é Consumo no Exterior. */
     public const MovimentoTemporarioPessoasFisicas = '4';
 
     private const DESCRIPTIONS = [
-        self::Transfronteirico => 'Transfronteiriço',
-        self::ConsumoNoExterior => 'Consumo no Exterior',
-        self::PresencaComercialNoExterior => 'Presença Comercial no Exterior',
-        self::MovimentoTemporarioPessoasFisicas => 'Movimento Temporário de Pessoas Físicas',
-        self::Desconhecido => 'Desconhecido ou Não Aplicável',
+        '1' => 'Transfronteiriço',
+        '2' => 'Consumo no Brasil',
+        '3' => 'Movimento Temporário de Pessoas Físicas',
+        '4' => 'Consumo no Exterior',
+        '5' => 'Consumo concomitante no território nacional e exterior',
+        '0' => 'Desconhecido ou Não Aplicável',
     ];
 
     /**

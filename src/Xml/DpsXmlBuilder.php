@@ -4,6 +4,7 @@ namespace Nfse\Xml;
 
 use DOMDocument;
 use DOMElement;
+use Nfse\Dto\Nfse\DestinatarioData;
 use Nfse\Dto\Nfse\DpsData;
 use Nfse\Dto\Nfse\EnderecoData;
 use Nfse\Dto\Nfse\IbscbsData;
@@ -28,9 +29,20 @@ class DpsXmlBuilder
      */
     private bool $leiauteNt009 = false;
 
+    /**
+     * Leiaute 1.02 (NT 009 releases 1 a 3; produção em /v2 desde 08/12/2026 e
+     * produção restrita). Ligado por DPS versao="1.02". Além do NT 009 acima:
+     *  - indDest (obrigatório) e dest saem de IBSCBS e vão para infDPS, após toma;
+     *  - comExt: sai vServMoeda, nDI e nRE; entram nFatura, vFatura, nDUIMP, nDUE
+     *    e nContCambio;
+     *  - atvEvento: cMun opcional após dtFim.
+     */
+    private bool $leiaute102 = false;
+
     public function build(DpsData $dps): string
     {
-        $this->leiauteNt009 = ($dps->infDps->finalidadeNfse ?? null) !== null;
+        $this->leiaute102 = (string) $dps->versao === '1.02';
+        $this->leiauteNt009 = $this->leiaute102 || ($dps->infDps->finalidadeNfse ?? null) !== null;
         $this->dom = new DOMDocument('1.0', 'UTF-8');
         $this->dom->formatOutput = false;
         $this->dom->encoding = 'UTF-8';
@@ -80,6 +92,14 @@ class DpsXmlBuilder
             $this->buildTomador($parent, $data->tomador);
         }
 
+        if ($this->leiaute102) {
+            $indDest = $data->indicadorDestinatario ?? ($data->ibscbs->indDest ?? null) ?? 0;
+            $this->appendElement($parent, 'indDest', $indDest);
+            if ($data->destinatario) {
+                $this->buildDestinatario($parent, $data->destinatario);
+            }
+        }
+
         if ($data->intermediario) {
             $interm = $this->dom->createElement('interm');
             $this->appendElement($interm, 'CNPJ', $data->intermediario->cnpj);
@@ -125,7 +145,9 @@ class DpsXmlBuilder
         $this->appendElement($ibscbs, 'finNFSe', $data->finNFSe);
         $this->appendElement($ibscbs, 'indFinal', $data->indFinal);
         $this->appendElement($ibscbs, 'cIndOp', $data->cIndOp);
-        $this->appendElement($ibscbs, 'indDest', $data->indDest);
+        if (! $this->leiaute102) { // no 1.02 vai em infDPS
+            $this->appendElement($ibscbs, 'indDest', $data->indDest);
+        }
 
         $gIbscbs = $data->valores->trib->gIBSCBS ?? null;
         if ($gIbscbs) {
@@ -213,6 +235,27 @@ class DpsXmlBuilder
         $parent->appendChild($toma);
     }
 
+    /**
+     * [TCRTCInfoDest] Destinatário (leiaute 1.02, em infDPS após indDest).
+     */
+    private function buildDestinatario(DOMElement $parent, DestinatarioData $data): void
+    {
+        $dest = $this->dom->createElement('dest');
+        $this->appendElement($dest, 'CNPJ', $data->cnpj);
+        $this->appendElement($dest, 'CPF', $data->cpf);
+        $this->appendElement($dest, 'NIF', $data->nif);
+        $this->appendElement($dest, 'cNaoNIF', $data->codigoNaoNif);
+        $this->appendElement($dest, 'xNome', $data->nome);
+
+        if ($data->endereco) {
+            $this->buildEndereco($dest, $data->endereco);
+        }
+
+        $this->appendElement($dest, 'fone', $data->telefone);
+        $this->appendElement($dest, 'email', $data->email);
+        $parent->appendChild($dest);
+    }
+
     private function buildEndereco(DOMElement $parent, EnderecoData $data): void
     {
         $end = $this->dom->createElement('end');
@@ -297,17 +340,31 @@ class DpsXmlBuilder
         }
 
         if ($data->comercioExterior) {
+            $ce = $data->comercioExterior;
             $comExt = $this->dom->createElement('comExt');
-            $this->appendElement($comExt, 'mdPrestacao', $data->comercioExterior->modoPrestacao);
-            $this->appendElement($comExt, 'vincPrest', $data->comercioExterior->vinculoPrestacao);
-            $this->appendElement($comExt, 'tpMoeda', $data->comercioExterior->tipoMoeda);
-            $this->appendElement($comExt, 'vServMoeda', $data->comercioExterior->valorServicoMoeda !== null ? number_format($data->comercioExterior->valorServicoMoeda, 2, '.', '') : null);
-            $this->appendElement($comExt, 'mecAFComexP', $data->comercioExterior->mecanismoApoioComexPrestador);
-            $this->appendElement($comExt, 'mecAFComexT', $data->comercioExterior->mecanismoApoioComexTomador);
-            $this->appendElement($comExt, 'movTempBens', $data->comercioExterior->movimentacaoTemporariaBens);
-            $this->appendElement($comExt, 'nDI', $data->comercioExterior->numeroDeclaracaoImportacao);
-            $this->appendElement($comExt, 'nRE', $data->comercioExterior->numeroRegistroExportacao);
-            $this->appendElement($comExt, 'mdic', $data->comercioExterior->mdic);
+            $this->appendElement($comExt, 'mdPrestacao', $ce->modoPrestacao);
+            $this->appendElement($comExt, 'vincPrest', $ce->vinculoPrestacao);
+            $this->appendElement($comExt, 'tpMoeda', $ce->tipoMoeda);
+            if ($this->leiaute102) {
+                $this->appendElement($comExt, 'nFatura', $ce->numeroFatura);
+                $this->appendElement($comExt, 'vFatura', $ce->valorFatura !== null ? number_format($ce->valorFatura, 2, '.', '') : null);
+            } else {
+                $this->appendElement($comExt, 'vServMoeda', $ce->valorServicoMoeda !== null ? number_format($ce->valorServicoMoeda, 2, '.', '') : null);
+            }
+            $this->appendElement($comExt, 'mecAFComexP', $ce->mecanismoApoioComexPrestador);
+            $this->appendElement($comExt, 'mecAFComexT', $ce->mecanismoApoioComexTomador);
+            $this->appendElement($comExt, 'movTempBens', $ce->movimentacaoTemporariaBens);
+            if ($this->leiaute102) {
+                $this->appendElement($comExt, 'nDUIMP', $ce->numeroDuimp);
+                $this->appendElement($comExt, 'nDUE', $ce->numeroDue);
+            } else {
+                $this->appendElement($comExt, 'nDI', $ce->numeroDeclaracaoImportacao);
+                $this->appendElement($comExt, 'nRE', $ce->numeroRegistroExportacao);
+            }
+            $this->appendElement($comExt, 'mdic', $ce->mdic);
+            if ($this->leiaute102) {
+                $this->appendElement($comExt, 'nContCambio', $ce->numeroContratoCambio);
+            }
             $serv->appendChild($comExt);
         }
 
@@ -326,6 +383,9 @@ class DpsXmlBuilder
             $this->appendElement($atvEvento, 'xNome', $data->atividadeEvento->nome);
             $this->appendElement($atvEvento, 'dtIni', $data->atividadeEvento->dataInicio);
             $this->appendElement($atvEvento, 'dtFim', $data->atividadeEvento->dataFim);
+            if ($this->leiaute102) {
+                $this->appendElement($atvEvento, 'cMun', $data->atividadeEvento->codigoMunicipio);
+            }
             $this->appendElement($atvEvento, 'idAtvEvt', $data->atividadeEvento->idAtividadeEvento);
             if ($data->atividadeEvento->endereco) {
                 $this->buildEnderecoSimples($atvEvento, $data->atividadeEvento->endereco);

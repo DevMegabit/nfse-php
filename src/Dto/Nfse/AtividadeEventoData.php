@@ -16,6 +16,7 @@ class AtividadeEventoData extends Dto
         'nome' => 'xNome',
         'dataInicio' => 'dtIni',
         'dataFim' => 'dtFim',
+        'codigoMunicipio' => 'cMun',
         'idAtividadeEvento' => 'idAtvEvt',
         'endereco' => 'end',
     ];
@@ -41,6 +42,12 @@ class AtividadeEventoData extends Dto
      * Identificador da atividade ou evento.
      */
     public ?string $idAtividadeEvento = null;
+
+    /**
+     * Leiaute 1.02: código IBGE do município do evento, em hipóteses específicas
+     * da NT 009 (item 2.14). Ignorado no 1.01.
+     */
+    public ?string $codigoMunicipio = null;
 
     /**
      * Endereço do evento.
